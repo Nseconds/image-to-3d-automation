@@ -1,6 +1,11 @@
 const fs = require('fs');
 
-const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzNWU2ZTBiMy00YTA5LTRlOTktYWM2Ny04MTk2ZTA2M2ViMGIiLCJpc3MiOiJuOG4iLCJhdWQiOiJtY3Atc2VydmVyLWFwaSIsImp0aSI6ImNiMDNjNDgxLWVlOWYtNGZlYy04OWU4LTYyYjg2MTAwOTU3NSIsImlhdCI6MTc4NzMxNTk4MH0.eXLFCXTN8jynzpH0P4FiurRUtsLBDTgb_GtB_z77sRs";
+// Set N8N_MCP_TOKEN in your environment (never commit tokens).
+const token = process.env.N8N_MCP_TOKEN;
+if (!token) {
+  console.error("Set N8N_MCP_TOKEN first, e.g. N8N_MCP_TOKEN=... node test_mcp.js");
+  process.exit(1);
+}
 
 async function getWaitParameters() {
   try {
