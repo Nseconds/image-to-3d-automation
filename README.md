@@ -81,3 +81,6 @@ Deploy the services to Render using the included [render.yaml](file:///c:/Users/
    - `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`
    - `S3_PUBLIC_URL` (the public gateway URL of your S3 bucket)
 5. Click **Approve**. Render will provision PostgreSQL, n8n, FastAPI, and Next.js, wiring them together automatically!
+
+## License
+MIT. See [LICENSE](LICENSE).
