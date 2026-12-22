@@ -96,6 +96,7 @@ services:
       # Insert your real API keys below to run Gemini & OpenRouter
       - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - TO3D_BACKEND=${TO3D_BACKEND:-trellis}
     depends_on:
       postgres:
         condition: service_healthy
