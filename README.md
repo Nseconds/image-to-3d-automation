@@ -20,9 +20,9 @@ This repository contains the complete ecosystem for generating, processing, and 
 
 ## Directory Structure
 
-- **[frontend/](file:///c:/Users/Synosys/Desktop/project3d/ai-3d-generator/frontend/)**: Next.js App Router Web UI (TypeScript, glassmorphic dark theme, progress indicator, side-by-side comparative viewport).
-- **[asset-processor/](file:///c:/Users/Synosys/Desktop/project3d/ai-3d-generator/asset-processor/)**: FastAPI service that performs background removal (`rembg` via `u2net_thin`), cropping transparent margins, centered square padding, and sRGB normalization.
-- **[n8n/](file:///c:/Users/Synosys/Desktop/project3d/ai-3d-generator/n8n/)**: Holds n8n configuration, README, and the workflow export JSON.
+- **[frontend/](frontend/)**: Next.js App Router Web UI (TypeScript, glassmorphic dark theme, progress indicator, side-by-side comparative viewport).
+- **[asset-processor/](asset-processor/)**: FastAPI service that performs background removal (`rembg` via `u2net_thin`), cropping transparent margins, centered square padding, and sRGB normalization.
+- **[n8n/](n8n/)**: Holds n8n configuration, README, and the workflow export JSON.
 
 ---
 
@@ -61,7 +61,7 @@ The easiest way to run the entire system locally is using Docker Compose:
 
 1. Open n8n console at `http://localhost:5678`.
 2. Set up your admin account on first run.
-3. Create a new workflow, click the top-right menu (three dots), choose **Import from file**, and select [ai-3d-generator-to-3d-workflow.json](file:///c:/Users/Synosys/Desktop/project3d/ai-3d-generator/n8n/workflow/openrouter-to-asset-workflow/ai-3d-generator-to-3d-workflow.json).
+3. Create a new workflow, click the top-right menu (three dots), choose **Import from file**, and select [ai-3d-generator-to-3d-workflow.json](n8n/workflow/openrouter-to-asset-workflow/ai-3d-generator-to-3d-workflow.json).
 4. Fill in credentials or ensure the S3 node matches the Docker MinIO defaults.
 5. Click **Save** and toggle the workflow **Active**.
 
@@ -69,7 +69,7 @@ The easiest way to run the entire system locally is using Docker Compose:
 
 ## Production Deployment (Render)
 
-Deploy the services to Render using the included [render.yaml](file:///c:/Users/Synosys/Desktop/project3d/ai-3d-generator/render.yaml) Blueprint:
+Deploy the services to Render using the included [render.yaml](render.yaml) Blueprint:
 
 1. Push this repository to GitHub or GitLab.
 2. Go to the Render Dashboard, click **New +**, and choose **Blueprint**.
@@ -89,6 +89,7 @@ MIT. See [LICENSE](LICENSE).
 
 `POST /to-3d` on the asset processor sends the cleaned PNG to **Microsoft TRELLIS** running on a free Hugging Face Space and returns a `.glb` 3D model (about 1-3 minutes). This replaces the manual upload step.
 
+- The n8n workflow now calls it in the "Convert 2D→3D" step. Set `TO3D_BACKEND=puppeteer` to use the older browser-automation converter instead.
 - Settings: `TRELLIS_SPACE` (default `JeffreyXiang/TRELLIS`), `HF_TOKEN` (optional: uses your own free GPU quota, fewer queue waits).
 - Tests (no network needed): `cd asset-processor && python -m pytest -q test_to_3d.py` (3 tests).
 

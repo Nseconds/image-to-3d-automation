@@ -213,7 +213,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "=http://3d-automation-service:10000/convert",
+        "url": "={{ ($env.TO3D_BACKEND || 'trellis') === 'puppeteer' ? 'http://3d-automation-service:10000/convert' : 'http://3d-asset-processor:8000/to-3d' }}",
         "sendHeaders": false,
         "sendBody": true,
         "contentType": "multipart-form-data",
@@ -232,11 +232,11 @@
               "responseFormat": "file"
             }
           },
-          "timeout": 180000
+          "timeout": 600000
         }
       },
       "id": "717b8905-c9a2-46d7-b20f-fa018e44791b",
-      "name": "Convert 2D→3D (Puppeteer)",
+      "name": "Convert 2D→3D (TRELLIS or Puppeteer)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
@@ -250,7 +250,7 @@
     {
       "parameters": {
         "mode": "supplyData",
-        "jsCode": "\n// Fetch binary buffers from previous stages\nconst rawBuffer = await this.helpers.getBinaryDataBuffer(0, 'data', 'Decode Image to Binary');\nconst processedBuffer = await this.helpers.getBinaryDataBuffer(0, 'data', 'Process Asset (FastAPI)');\nconst glbBuffer = await this.helpers.getBinaryDataBuffer(0, 'data', 'Convert 2D→3D (Puppeteer)');\n\n// Package them into 3 distinct items for S3/tmpfiles upload iteration\nreturn [\n  {\n    json: { type: 'raw', ext: 'png', mime: 'image/png' },\n    binary: { data: await this.helpers.prepareBinaryData(rawBuffer, 'raw.png', 'image/png') }\n  },\n  {\n    json: { type: 'processed', ext: 'png', mime: 'image/png' },\n    binary: { data: await this.helpers.prepareBinaryData(processedBuffer, 'processed.png', 'image/png') }\n  },\n  {\n    json: { type: 'glb', ext: 'glb', mime: 'model/gltf-binary' },\n    binary: { data: await this.helpers.prepareBinaryData(glbBuffer, 'model.glb', 'model/gltf-binary') }\n  }\n];\n"
+        "jsCode": "\n// Fetch binary buffers from previous stages\nconst rawBuffer = await this.helpers.getBinaryDataBuffer(0, 'data', 'Decode Image to Binary');\nconst processedBuffer = await this.helpers.getBinaryDataBuffer(0, 'data', 'Process Asset (FastAPI)');\nconst glbBuffer = await this.helpers.getBinaryDataBuffer(0, 'data', 'Convert 2D→3D (TRELLIS or Puppeteer)');\n\n// Package them into 3 distinct items for S3/tmpfiles upload iteration\nreturn [\n  {\n    json: { type: 'raw', ext: 'png', mime: 'image/png' },\n    binary: { data: await this.helpers.prepareBinaryData(rawBuffer, 'raw.png', 'image/png') }\n  },\n  {\n    json: { type: 'processed', ext: 'png', mime: 'image/png' },\n    binary: { data: await this.helpers.prepareBinaryData(processedBuffer, 'processed.png', 'image/png') }\n  },\n  {\n    json: { type: 'glb', ext: 'glb', mime: 'model/gltf-binary' },\n    binary: { data: await this.helpers.prepareBinaryData(glbBuffer, 'model.glb', 'model/gltf-binary') }\n  }\n];\n"
       },
       "id": "c1787d15-992e-4b68-8ec1-9fbc741270fe",
       "name": "Prepare Files for Upload",
@@ -535,7 +535,7 @@
       "main": [
         [
           {
-            "node": "Convert 2D→3D (Puppeteer)",
+            "node": "Convert 2D→3D (TRELLIS or Puppeteer)",
             "type": "main",
             "index": 0
           }
@@ -549,7 +549,7 @@
         ]
       ]
     },
-    "Convert 2D→3D (Puppeteer)": {
+    "Convert 2D→3D (TRELLIS or Puppeteer)": {
       "main": [
         [
           {
