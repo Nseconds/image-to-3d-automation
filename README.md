@@ -15,7 +15,7 @@ This repository contains the complete ecosystem for generating, processing, and 
    └── 4. Store Assets (MinIO / AWS S3)
         │
         ▼ (Returns Webhook Response)
-  [ Next.js Web UI ] ───► [ User Downloads PNG ] ───► [ Manual Upload to image-to-3d.ai ] ───► [ User Gets GLB Model ]
+  [ Next.js Web UI ] ───► [ POST /to-3d (Microsoft TRELLIS on a free Hugging Face Space) ] ───► [ User Gets GLB Model ]
 ```
 
 ## Directory Structure
@@ -84,3 +84,18 @@ Deploy the services to Render using the included [render.yaml](file:///c:/Users/
 
 ## License
 MIT. See [LICENSE](LICENSE).
+
+## Image to 3D (new)
+
+`POST /to-3d` on the asset processor sends the cleaned PNG to **Microsoft TRELLIS** running on a free Hugging Face Space and returns a `.glb` 3D model (about 1-3 minutes). This replaces the manual upload step.
+
+- Settings: `TRELLIS_SPACE` (default `JeffreyXiang/TRELLIS`), `HF_TOKEN` (optional: uses your own free GPU quota, fewer queue waits).
+- Tests (no network needed): `cd asset-processor && python -m pytest -q test_to_3d.py` (3 tests).
+
+```bash
+curl -F image=@processed.png http://localhost:8000/to-3d -o model.glb
+```
+
+## Credits
+
+3D generation uses [Microsoft TRELLIS](https://github.com/microsoft/TRELLIS), MIT License (c) Microsoft Corporation, through the public Gradio API of the [official Hugging Face Space](https://huggingface.co/spaces/JeffreyXiang/TRELLIS).

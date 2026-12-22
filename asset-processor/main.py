@@ -1,5 +1,5 @@
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
-from fastapi.responses import StreamingResponse
+from fastapi.responses import StreamingResponse, FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image
 import io
@@ -7,6 +7,8 @@ import os
 import uvicorn
 
 from services import remove_background, crop_to_content, pad_to_square, normalize_png
+from services.to_3d import image_to_glb, To3DError
+import tempfile
 
 app = FastAPI(
     title="AI Asset Processor", 
@@ -79,6 +81,25 @@ async def process_image(
     except Exception as e:
         print(f"[process] error during pipeline execution: {e}")
         raise HTTPException(status_code=500, detail=f"Asset processing failed: {str(e)}")
+
+@app.post("/to-3d")
+async def to_3d(image: UploadFile = File(...), seed: int = Form(0), texture_size: int = Form(1024)):
+    """
+    Final step: turns the processed PNG (from /process) into a 3D model with Microsoft TRELLIS
+    on a free Hugging Face Space, and returns the .glb file. Takes about 1-3 minutes.
+    """
+    if not image.content_type.startswith("image/"):
+        raise HTTPException(status_code=400, detail="Uploaded file is not an image.")
+    tmp = tempfile.NamedTemporaryFile(suffix=".png", delete=False)
+    tmp.write(await image.read()); tmp.close()
+    try:
+        glb = image_to_glb(tmp.name, seed=seed, texture_size=texture_size)
+    except To3DError as e:
+        raise HTTPException(status_code=502, detail=str(e))
+    finally:
+        os.unlink(tmp.name)
+    return FileResponse(glb, media_type="model/gltf-binary", filename="model.glb")
+
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8000))
